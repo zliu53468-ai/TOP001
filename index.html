@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8">
+  <title>TTOOPPP.3</title>
+  
+
+</head>
+<body>
+<!-- partial:index.partial.html -->
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BGS AI預測分析</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117;
+            color: #c9d1d9;
+        }
+        .neon-btn {
+            position: relative;
+            overflow: hidden;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1.5rem;
+            transition: all 0.3s ease-in-out;
+            font-weight: 600;
+            background: linear-gradient(90deg, #1e3a8a, #0c4a6e);
+            box-shadow: 0 0 10px rgba(0, 255, 231, 0.5), 0 0 20px rgba(0, 255, 231, 0.3), inset 0 0 5px rgba(0, 255, 231, 0.8);
+            color: #e0f2fe;
+            cursor: pointer;
+            border: none;
+        }
+        .neon-btn:hover {
+            box-shadow: 0 0 15px rgba(0, 255, 231, 0.8), 0 0 30px rgba(0, 255, 231, 0.6), inset 0 0 8px rgba(0, 255, 231, 1);
+            transform: translateY(-2px);
+        }
+        .neon-btn.active {
+            background: linear-gradient(90deg, #06b6d4, #0891b2);
+            box-shadow: 0 0 20px rgba(0, 255, 231, 1), 0 0 40px rgba(0, 255, 231, 0.8), inset 0 0 10px rgba(0, 255, 231, 1);
+        }
+        .neon-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            background: #4b5563;
+        }
+        .neon-text {
+            color: #00ffc7;
+            text-shadow: 0 0 5px #00ffc7, 0 0 10px #00ffc7;
+        }
+        .card {
+            background: rgba(31, 41, 55, 0.7);
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            border: 1px solid #374151;
+            backdrop-filter: blur(4px);
+        }
+        .input-field {
+            width: 100%;
+            padding: 0.75rem;
+            background: #374151;
+            border: 1px solid #4b5563;
+            border-radius: 0.375rem;
+            color: white;
+        }
+        .input-field:focus {
+            outline: none;
+            ring: 2px;
+            ring-color: #3b82f6;
+            border-color: transparent;
+        }
+        .result-B { 
+            background-color: #ef4444 !important; 
+            color: white !important; 
+        }
+        .result-P { 
+            background-color: #3b82f6 !important; 
+            color: white !important; 
+        }
+        .result-T { 
+            background-color: #22c55e !important; 
+            color: white !important; 
+        }
+        .table-header {
+            color: #9ca3af;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .bg-green-600 { background-color: #16a34a !important; }
+        .bg-red-600 { background-color: #dc2626 !important; }
+        .bg-gray-600 { background-color: #4b5563 !important; }
+        .hover\:bg-green-700:hover { background-color: #15803d !important; }
+        .hover\:bg-red-700:hover { background-color: #b91c1c !important; }
+        .hover\:bg-gray-700:hover { background-color: #374151 !important; }
+        .loading {
+            animation: pulse 2s infinite;
+        }
+        .api-status {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            z-index: 1000;
+        }
+        .api-online { background-color: #16a34a; color: white; }
+        .api-offline { background-color: #dc2626; color: white; }
+        .api-loading { background-color: #f59e0b; color: white; }
+
+        /* Custom Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.7);
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background-color: #1f2937;
+            margin: auto;
+            padding: 20px;
+            border: 1px solid #374151;
+            width: 80%;
+            max-width: 400px;
+            border-radius: 0.75rem;
+            text-align: center;
+            color: #c9d1d9;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .close-button {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .close-button:hover,
+        .close-button:focus {
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        /* 路單圖的特定樣式 */
+        .big-road-grid {
+            display: grid;
+            grid-template-rows: repeat(6, 1fr);
+            overflow-x: auto;
+            background-color: #1a202c;
+            border: 1px solid #374151;
+            border-radius: 0.5rem;
+            padding: 0.25rem;
+            min-height: 180px;
+            max-width: 100%;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .big-road-cell {
+            width: 30px;
+            height: 30px;
+            border: 1px solid rgba(55, 65, 81, 0.5);
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        .big-road-circle {
+            width: 80%;
+            height: 80%;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-sizing: border-box;
+        }
+
+        .circle-B { background-color: #ef4444; }
+        .circle-P { background-color: #3b82f6; }
+        
+        .ties-marker {
+            position: absolute;
+            top: 0px;
+            right: 0px;
+            width: 10px;
+            height: 10px;
+            border-top: 2px solid #22c55e;
+            transform: rotate(45deg);
+            transform-origin: top right;
+            box-sizing: border-box;
+            opacity: 0.9;
+        }
+        .ties-count {
+            position: absolute;
+            bottom: 0px;
+            right: 0px;
+            font-size: 0.65rem;
+            color: #22c55e;
+            font-weight: bold;
+            line-height: 1;
+            background-color: rgba(0,0,0,0.5);
+            padding: 0 2px;
+            border-radius: 3px;
+        }
+
+        /* AI 房間狀態樣式 */
+        .room-status-indicator {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            text-align: center;
+            margin-top: 1rem;
+        }
+        .room-good { background-color: #16a34a; color: white; }
+        .room-warning { background-color: #f59e0b; color: white; }
+        .room-bad { background-color: #dc2626; color: white; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+<!-- API 狀態指示器 -->
+<div id="api-status" class="api-status api-loading">
+    🔄 連接API中...
+</div>
+
+<!-- Custom Modal Structure -->
+<div id="custom-modal" class="modal">
+    <div class="modal-content">
+        <span class="close-button">&times;</span>
+        <p id="modal-message"></p>
+        <button id="modal-ok-btn" class="neon-btn mt-4">確認</button>
+    </div>
+</div>
+
+<!-- 登入容器 -->
+<div id="login-container" class="login-container card w-full max-w-md text-center">
+    <h2 class="text-3xl font-bold mb-6 neon-text">BGS AI預測分析</h2>
+    <input type="password" id="password-input" class="input-field mb-4" placeholder="請輸入密碼">
+    <button id="login-btn" class="neon-btn w-full py-3">登入</button>
+    <p id="login-status" class="text-red-400 mt-4"></p>
+</div>
+
+<!-- 主應用程式容器 -->
+<div id="app-container" class="app-container hidden flex-col lg:flex-row w-full max-w-7xl space-y-6 lg:space-y-0 lg:space-x-8">
+
+    <!-- 左側面板：路單與預測 -->
+    <div class="flex-1 card flex flex-col justify-between">
+        <div>
+            <!-- 新增大路路單圖容器 -->
+            <h3 class="text-xl font-bold mb-4 neon-text">AI 大路路單圖</h3>
+            <div id="big-road-display" class="big-road-grid mb-6">
+                <!-- 路單圖將在這裡由 JavaScript 動態生成 -->
+            </div>
+            
+            <h3 class="text-xl font-bold mb-4 neon-text">AI 路紙分析</h3>
+            <div id="pattern-analysis" class="bg-gray-700 bg-opacity-50 p-4 rounded-lg min-h-[120px] overflow-auto mb-6 text-gray-200 text-sm">
+                等待後端AI分析...
+            </div>
+
+            <h3 class="text-xl font-bold mb-4 neon-text">AI 預測機率</h3>
+            <div class="grid grid-cols-3 gap-4 mb-6 text-center">
+                <div class="card p-3">
+                    <div class="text-red-400 font-bold">莊家 (B)</div>
+                    <div id="prob-B" class="text-3xl font-bold neon-text">—</div>
+                    <div class="text-xs text-gray-400">%</div>
+                </div>
+                <div class="card p-3">
+                    <div class="text-blue-400 font-bold">閒家 (P)</div>
+                    <div id="prob-P" class="text-3xl font-bold neon-text">—</div>
+                    <div class="text-xs text-gray-400">%</div>
+                </div>
+                <div class="card p-3">
+                    <div class="text-green-400 font-bold">和局 (T)</div>
+                    <div id="prob-T" class="text-3xl font-bold neon-text">—</div>
+                    <div class="text-xs text-gray-400">%</div>
+                </div>
+            </div>
+
+            <h3 class="text-xl font-bold mb-4 neon-text">AI 下注建議</h3>
+            <div id="suggestion" class="card p-4 text-center min-h-[120px] flex items-center justify-center text-lg">
+                <div class="loading">🤖 AI正在分析中...</div>
+            </div>
+        </div>
+
+        <div class="mt-6 flex flex-col space-y-4">
+            <div class="grid grid-cols-3 gap-4">
+                <button id="btn-B" class="neon-btn result-B">莊</button>
+                <button id="btn-P" class="neon-btn result-P">閒</button>
+                <button id="btn-T" class="neon-btn result-T">和</button>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <button id="btn-undo" class="neon-btn bg-gray-600 hover:bg-gray-700">撤銷</button>
+                <button id="btn-reset" class="neon-btn bg-red-600 hover:bg-red-700">重置</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右側面板：資本控制與下注結果 -->
+    <div class="flex-1 card flex flex-col justify-between">
+        <div>
+            <h3 class="text-xl font-bold mb-4 neon-text">資金管理</h3>
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="card p-3">
+                    <div class="table-header">目前資本</div>
+                    <div id="current-capital" class="text-3xl font-bold neon-text">10000.00</div>
+                </div>
+                <div class="card p-3">
+                    <div class="table-header">建議下注</div>
+                    <div id="current-stake" class="text-3xl font-bold neon-text">100.00</div>
+                </div>
+                <div class="card p-3 col-span-2">
+                    <div class="table-header">連輸次數</div>
+                    <div id="loss-streak" class="text-3xl font-bold neon-text">0</div>
+                </div>
+            </div>
+
+            <h3 class="text-xl font-bold mb-4 neon-text">AI 狀態</h3>
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="card p-3">
+                    <div class="table-header">API 延遲</div>
+                    <div id="api-latency" class="text-xl font-bold neon-text">—</div>
+                </div>
+                <div class="card p-3">
+                    <div class="table-header">預測準確率</div>
+                    <div id="accuracy-rate" class="text-xl font-bold neon-text">—</div>
+                </div>
+            </div>
+
+            <!-- 新增 AI 房間狀態顯示 -->
+            <h3 class="text-xl font-bold mb-4 neon-text">AI 房間狀態</h3>
+            <div id="room-status-display" class="room-status-indicator room-good mb-6">
+                等待 AI 分析房間中...
+            </div>
+
+            <h3 class="text-xl font-bold mb-4 neon-text">設定初始資本</h3>
+            <div class="button-group grid grid-cols-3 gap-4 mb-6">
+                <button id="set-capital-5000" class="neon-btn">5,000</button>
+                <button id="set-capital-10000" class="neon-btn active">10,000</button>
+                <button id="set-capital-20000" class="neon-btn">20,000</button>
+                <button id="set-capital-30000" class="neon-btn">30,000</button>
+                <button id="set-capital-40000" class="neon-btn">40,000</button>
+                <button id="set-capital-50000" class="neon-btn">50,000</button>
+            </div>
+
+            <h3 class="text-xl font-bold mb-4 neon-text">下注結果</h3>
+            <div class="grid grid-cols-2 gap-4">
+                <button id="btn-win" class="neon-btn bg-green-600 hover:bg-green-700">贏</button>
+                <button id="btn-lose" class="neon-btn bg-red-600 hover:bg-red-700">輸</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    console.log("Script execution started."); // 腳本開始執行日誌
+
+    // ==== 配置 ====
+    // 請確認此 URL 是您的 Codesandbox 後端應用程式的實際運行地址
+    const API_BASE_URL = 'https://8z3966-5000.csb.app/'; 
+    // 修正: 將單一密碼改為多個密碼的陣列
+    const CORRECT_PASSWORDS = [
+        "Alpha01Bravo",
+        "Charlie2Delta",
+        "Echo3Foxtrot",
+        "Golf4Hotel",
+        "India5Juliet",
+        "Kilo6Lima",
+        "Mike7November",
+        "Oscar8Papa",
+        "Quebec9Romeo",
+        "Sierra10Tango"
+    ]; 
+
+    // ==== DOM 元素引用 ====
+    let apiStatusDiv, loginContainer, appContainer, passwordInput, loginBtn, loginStatus;
+    let patternAnalysisDiv, probB, probP, probT, suggestionDiv;
+    let btnB, btnP, btnT, btnUndo, btnReset;
+    let currentCapitalDiv, currentStakeDiv, lossStreakDiv, apiLatencyDiv, accuracyRateDiv;
+    let setCapitalButtons;
+    let btnWin, btnLose;
+    let customModal, modalMessage, modalOkBtn, closeModalBtn;
+    let bigRoadDisplayDiv, roomStatusDisplayDiv;
+
+
+    // ==== 應用程式狀態 ====
+    let gameHistory = []; 
+    let currentCapital = 10000;
+    let baseStake = 0; 
+    let lossStreak = 0;
+    let lastPrediction = null; 
+    let lastBetResult = null; 
+
+    // ==== Custom Modal Functions ====
+    function showCustomModal(message) {
+        if (!customModal || !modalMessage || !appContainer || !loginContainer) {
+            console.error("Custom modal elements not found, cannot show modal.");
+            console.warn("彈窗訊息 (無法顯示):", message);
+            return;
+        }
+        console.log("Showing custom modal:", message); 
+        console.trace("Modal triggered by:");
+
+        modalMessage.textContent = message;
+        customModal.style.display = 'flex';
+        appContainer.style.pointerEvents = 'none';
+        loginContainer.style.pointerEvents = 'none';
+    }
+
+    function hideCustomModal() {
+        if (!customModal || !appContainer || !loginContainer) {
+            console.error("Custom modal elements not found, cannot hide modal.");
+            return;
+        }
+        customModal.style.display = 'none';
+        appContainer.style.pointerEvents = 'auto';
+        loginContainer.style.pointerEvents = 'auto';
+    }
+
+    // ==== API 相關函數 ====
+    function updateApiStatus(status, message) {
+        if (apiStatusDiv) { 
+            apiStatusDiv.className = `api-status ${status}`;
+            apiStatusDiv.textContent = message;
+        }
+    }
+
+    async function fetchWithRetry(url, options = {}, retries = 3, delay = 1000) { 
+        const defaultOptions = {
+            mode: 'cors', 
+            credentials: 'omit', 
+            headers: {
+                'Content-Type': 'application/json' 
+            },
+            ...options 
+        };
+
+        for (let i = 0; i < retries; i++) {
+            try {
+                const startTime = Date.now();
+                const response = await fetch(url, defaultOptions); 
+                const endTime = Date.now();
+                const latency = endTime - startTime;
+                if (apiLatencyDiv) apiLatencyDiv.textContent = `${latency} ms`; 
+
+                if (!response.ok) {
+                    const errorText = await response.text(); 
+                    throw new Error(`HTTP error! status: ${response.status}, response: ${errorText}`);
+                }
+                updateApiStatus('api-online', '✅ API 連線正常');
+                return response;
+            } catch (error) {
+                console.error(`Fetch error (attempt ${i + 1}/${retries}):`, error); 
+                updateApiStatus('api-offline', `❌ API 連線失敗 (嘗試 ${i + 1}/${retries})`);
+                
+                if (error instanceof TypeError && error.message === 'Failed to fetch') {
+                    console.warn(`\n--- 重要的網路連線提示 ---`);
+                    console.warn(`'Failed to fetch' 通常表示您的 CodePen 預覽無法連接到後端伺服器 ( ${url} )。`);
+                    console.warn(`這可能是由於以下原因：`);
+                    console.warn(`1. 後端伺服器未運行或已休眠。請在 Codesandbox 中確認您的後端專案已啟動。`);
+                    console.warn(`2. 瀏覽器或 CodePen 的 CORS 策略阻止了跨來源請求。即使後端已設置 CORS，CodePen 預覽的 iframe 也可能存在額外限制。`);
+                    console.warn(`3. 您的網路連接有問題。`);
+                    console.warn(`建議：嘗試在一個新的無痕視窗中打開 CodePen 和後端 URL ( ${url} )，並檢查 Network 選項卡是否有 CORS 錯誤。\n`);
+                }
+                
+                if (i < retries - 1) {
+                    await new Promise(res => setTimeout(res, delay * Math.pow(2, i)));
+                } else {
+                    throw error; 
+                }
+            }
+        }
+    }
+
+    // 計算馬丁格爾策略的下注金額
+    function calculateMartingaleStake() {
+        let stakePercentage;
+        if (lossStreak === 0) {
+            stakePercentage = 0.05; 
+        } else if (lossStreak === 1) {
+            stakePercentage = 0.10; 
+        } else if (lossStreak === 2) {
+            stakePercentage = 0.20; 
+        } else if (lossStreak >= 3) {
+            stakePercentage = 0.40; 
+        } else {
+            stakePercentage = 0.05; 
+        }
+        
+        let calculatedStake = currentCapital * stakePercentage;
+        
+        return Math.max(10, Math.min(calculatedStake, currentCapital));
+    }
+
+    // 從後端獲取 AI 預測
+    async function getPrediction() {
+        if (suggestionDiv) suggestionDiv.innerHTML = '<div class="loading">🤖 AI正在分析中...</div>';
+        if (probB) probB.textContent = '—';
+        if (probP) probP.textContent = '—';
+        if (probT) probT.textContent = '—';
+        if (patternAnalysisDiv) patternAnalysisDiv.textContent = '等待後端AI分析...';
+        if (roomStatusDisplayDiv) roomStatusDisplayDiv.textContent = '等待 AI 分析房間中...';
+        if (accuracyRateDiv) accuracyRateDiv.textContent = '—';
+
+        if (gameHistory.length === 0) {
+            if (suggestionDiv) suggestionDiv.innerHTML = '<div class="text-yellow-400">請輸入遊戲結果 (莊/閒/和) 以獲取AI預測。</div>';
+            if (probB) probB.textContent = '—';
+            if (probP) probP.textContent = '—';
+            if (probT) probT.textContent = '—';
+            if (patternAnalysisDiv) patternAnalysisDiv.textContent = '無顯著規律。';
+            if (roomStatusDisplayDiv) roomStatusDisplayDiv.textContent = '無歷史數據';
+            if (accuracyRateDiv) accuracyRateDiv.textContent = 'N/A';
+            console.log("No game history, skipping /recommendation API call.");
+            renderBigRoadDisplay();
+            return;
+        }
+
+        try {
+            await sendHistoryToBackend();
+
+            const payload = { history: gameHistory };
+            const response = await fetchWithRetry(`${API_BASE_URL}/recommendation`, { 
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+
+            let probBVal = 0, probPVal = 0, probTVal = 0;
+            if (data.probabilities) {
+                probBVal = data.probabilities.B * 100;
+                probPVal = data.probabilities.P * 100;
+                probTVal = data.probabilities.T * 100;
+
+                if (probB) probB.textContent = probBVal.toFixed(1);
+                if (probP) probP.textContent = probPVal.toFixed(1);
+                if (probT) probT.textContent = probTVal.toFixed(1);
+            } else {
+                if (probB) probB.textContent = '—';
+                if (probP) probP.textContent = '—';
+                if (probT) probT.textContent = '—';
+            }
+
+            let recommendationText = data.recommendation || '無建議';
+            let betAmountText = data.bet_amount || '不下注'; 
+            let betTypeClass = '';
+            
+            if (data.prediction === 'B') {
+                betTypeClass = 'text-red-400';
+            } else if (data.prediction === 'P') {
+                betTypeClass = 'text-blue-400';
+            } else if (data.prediction === 'T') {
+                betTypeClass = 'text-green-400';
+            }
+            lastPrediction = data.prediction; 
+
+            if (currentStakeDiv) currentStakeDiv.textContent = calculateMartingaleStake().toFixed(2);
+            
+            if (suggestionDiv) {
+                suggestionDiv.innerHTML = `
+                    <div class="text-center">
+                        <div class="${betTypeClass} font-bold text-xl mb-2">${recommendationText}</div>
+                        <div class="text-lg">下注金額: <span class="neon-text">${betAmountText}</span></div>
+                    </div>
+                `;
+            }
+            
+            // 後端沒有 pattern_analysis 這個欄位，這裡移除
+            // if (patternAnalysisDiv) patternAnalysisDiv.textContent = data.pattern_analysis || '無顯著規律。';
+            // 由於後端現在有了 get_virtual_road_features，可以在這裡顯示更豐富的分析
+            if (patternAnalysisDiv) {
+                let analysis = "目前無顯著規律。";
+                // 這裡可以根據後端返回的推薦訊息來生成更豐富的分析
+                // 由於後端 recommendation 已經包含了模式信息，直接顯示它
+                if (data.recommendation && data.recommendation.includes("長龍")) {
+                    analysis = data.recommendation; // 使用後端生成的長龍訊息
+                } else if (data.recommendation && data.recommendation.includes("單跳")) {
+                    analysis = data.recommendation; // 使用後端生成的單跳訊息
+                } else if (data.confidence < 0.4) {
+                    analysis = "AI 信心度不足，建議觀察路單。";
+                } else {
+                    analysis = `AI 基於歷史數據分析，預測結果為 ${data.prediction}，信心度 ${(data.confidence * 100).toFixed(1)}%。`;
+                }
+                patternAnalysisDiv.textContent = analysis;
+            }
+
+
+            // 更新 AI 房間狀態
+            if (roomStatusDisplayDiv) {
+                // 後端目前沒有room_accuracy_percentage, room_status_class, room_status_text這些key
+                // 暫時顯示一個預設訊息
+                roomStatusDisplayDiv.className = `room-status-indicator room-good`; // 默認良好
+                roomStatusDisplayDiv.textContent = `AI 房間狀態初始化中... (後端未提供細節)`;
+                // 如果後端將來提供這些鍵，可以取消註釋以下程式碼
+                /*
+                if (data.room_accuracy_percentage !== undefined) {
+                    roomStatusDisplayDiv.className = `room-status-indicator ${data.room_status_class}`;
+                    roomStatusDisplayDiv.textContent = `${data.room_status_text} (準確率: ${data.room_accuracy_percentage}%)`;
+                } else {
+                    roomStatusDisplayDiv.className = `room-status-indicator room-good`; // 默認良好
+                    roomStatusDisplayDiv.textContent = `AI 房間狀態初始化中...`;
+                }
+                */
+            }
+
+            // AI 預測準確率 (accuracy_rate 應該來自 /stats 或單獨的準確率計算)
+            // 這裡從 /recommendation 返回的 data.accuracy 獲取
+            if (data.accuracy_rate !== undefined) { // 如果後端傳回 accuracy_rate
+                if (accuracyRateDiv) accuracyRateDiv.textContent = `${data.accuracy_rate.toFixed(1)}%`;
+            } else {
+                // 如果後端沒有傳回 accuracy_rate，則嘗試從 /status 獲取
+                await updateAccuracyRateFromStatus();
+            }
+
+
+            // 在獲取預測後更新大路路單圖
+            renderBigRoadDisplay();
+
+        } catch (error) {
+            console.error('Error fetching prediction:', error); 
+            if (suggestionDiv) suggestionDiv.innerHTML = '<div class="text-red-400">🚨 AI預測失敗。請檢查API連線或控制台錯誤。</div>';
+            if (probB) probB.textContent = '—';
+            if (probP) probP.textContent = '—';
+            if (probT) probT.textContent = '—';
+            if (patternAnalysisDiv) patternAnalysisDiv.textContent = '無法獲取AI分析。';
+            if (roomStatusDisplayDiv) roomStatusDisplayDiv.textContent = '無法獲取AI房間狀態。';
+            if (accuracyRateDiv) accuracyRateDiv.textContent = 'N/A';
+        }
+    }
+
+    // 新增：向後端記錄 AI 表現
+    async function recordAiPerformance(aiPredictedOutcome, actualResult) {
+        try {
+            const payload = { 
+                ai_predicted_outcome: aiPredictedOutcome,
+                actual_result: actualResult
+            };
+            const response = await fetchWithRetry(`${API_BASE_URL}/api/record_ai_performance`, {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+            console.log('AI performance recorded:', data);
+        } catch (error) {
+            console.error('Error recording AI performance:', error);
+        }
+    }
+
+    // 新增：從後端刪除最後一個 AI 表現記錄 (用於撤銷)
+    async function undoLastAiPerformance() {
+        try {
+            const response = await fetchWithRetry(`${API_BASE_URL}/api/record_ai_performance`, {
+                method: 'DELETE'
+            });
+            const data = await response.json();
+            console.log('Last AI performance undone:', data);
+        } catch (error) {
+            console.error('Error undoing AI performance:', error);
+        }
+    }
+
+    // 新增：從 /status 獲取並更新 AI 預測準確率
+    async function updateAccuracyRateFromStatus() {
+        try {
+            const response = await fetchWithRetry(`${API_BASE_URL}/status`, {method: 'GET'});
+            const data = await response.json();
+            // 後端目前的 /status 路由沒有直接返回 accuracy_rate，而是 ai_performance_records
+            // 這裡需要後端提供實際的準確率，而不是只提供記錄數
+            // 暫時顯示記錄數，等待後端更新 /status 或新的 API 來提供準確率
+            if (data.ai_performance_records !== undefined && data.current_history_length > 0) {
+                 if (accuracyRateDiv) accuracyRateDiv.textContent = `${data.ai_performance_records} 筆記錄`; 
+            } else {
+                 if (accuracyRateDiv) accuracyRateDiv.textContent = 'N/A';
+            }
+        } catch (error) {
+            console.error('Error fetching AI accuracy from status:', error);
+            if (accuracyRateDiv) accuracyRateDiv.textContent = 'N/A';
+        }
+    }
+
+
+    async function sendHistoryToBackend() {
+        try {
+            const response = await fetchWithRetry(`${API_BASE_URL}/api/history`, {
+                method: 'POST',
+                body: JSON.stringify({ history: gameHistory })
+            });
+            const data = await response.json();
+            console.log('History sent to backend:', data);
+        } catch (error) {
+            console.error('Error sending history to backend:', error);
+        }
+    }
+
+    // **** 新增：繪製大路路單圖的函數 ****
+    async function renderBigRoadDisplay() {
+        if (!bigRoadDisplayDiv) return;
+
+        if (gameHistory.length === 0) {
+            bigRoadDisplayDiv.innerHTML = '<div class="text-gray-400 text-center py-4">請輸入遊戲結果以生成路單圖。</div>';
+            return;
+        }
+
+        bigRoadDisplayDiv.innerHTML = '<div class="loading text-gray-400 text-center py-4">正在生成路單圖...</div>';
+
+        try {
+            const payload = { history: gameHistory };
+            const response = await fetchWithRetry(`${API_BASE_URL}/api/bigroad`, {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+            const bigRoadMap = data.big_road_map;
+
+            if (!bigRoadMap || bigRoadMap.length === 0 || (bigRoadMap.length > 0 && bigRoadMap[0].length === 0)) {
+                bigRoadDisplayDiv.innerHTML = '<div class="text-gray-400 text-center py-4">無有效路單數據可繪製。</div>';
+                return;
+            }
+
+            bigRoadDisplayDiv.innerHTML = ''; // 清空加載提示和舊內容
+
+            const numRows = 6;
+            let maxColIndex = 0;
+            for(let r = 0; r < bigRoadMap.length; r++) {
+                if(bigRoadMap[r] && bigRoadMap[r].length > 0) {
+                    for(let c = bigRoadMap[r].length - 1; c >= 0; c--) {
+                        if(bigRoadMap[r][c] && bigRoadMap[r][c].result !== '') {
+                            if (c > maxColIndex) {
+                                maxColIndex = c;
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+            let actualCols = maxColIndex + 1;
+            let displayCols = Math.max(actualCols, 20);
+
+            bigRoadDisplayDiv.style.gridTemplateColumns = `repeat(${displayCols}, 30px)`; 
+
+            for (let r = 0; r < numRows; r++) {
+                for (let c = 0; c < displayCols; c++) {
+                    const cellDiv = document.createElement('div');
+                    cellDiv.className = 'big-road-cell';
+
+                    const cellData = (bigRoadMap[r] && bigRoadMap[r][c]) ? bigRoadMap[r][c] : { result: '', ties: 0 };
+                    const result = cellData.result;
+                    const ties = cellData.ties;
+
+                    if (result === 'B' || result === 'P') {
+                        const circleDiv = document.createElement('div');
+                        circleDiv.className = `big-road-circle circle-${result}`;
+                        circleDiv.textContent = result === 'B' ? '莊' : '閒';
+                        
+                        if (ties > 0) {
+                            const tiesMarker = document.createElement('span');
+                            tiesMarker.className = 'ties-marker';
+                            circleDiv.appendChild(tiesMarker); 
+                            
+                            if (ties > 1) { 
+                                const tiesCount = document.createElement('span');
+                                tiesCount.className = 'ties-count';
+                                tiesCount.textContent = ties;
+                                circleDiv.appendChild(tiesCount);
+                            }
+                        }
+                        cellDiv.appendChild(circleDiv);
+                    }
+                    bigRoadDisplayDiv.appendChild(cellDiv);
+                }
+            }
+
+            bigRoadDisplayDiv.scrollLeft = bigRoadDisplayDiv.scrollWidth;
+
+        } catch (error) {
+            console.error('Error fetching big road map:', error);
+            if (bigRoadDisplayDiv) bigRoadDisplayDiv.innerHTML = '<div class="text-red-400 text-center py-4">🚨 路單圖生成失敗。</div>';
+        }
+    }
+    // **** 新增函數結束 ****
+
+
+    function updateCapitalDisplay() {
+        if (currentCapitalDiv) currentCapitalDiv.textContent = currentCapital.toFixed(2);
+        if (lossStreakDiv) lossStreakDiv.textContent = lossStreak;
+    }
+
+    // ==== 按鈕狀態控制函數 ====
+    function setGameButtonsDisabled(disabled) {
+        if (btnB) btnB.disabled = disabled;
+        if (btnP) btnP.disabled = disabled;
+        if (btnT) btnT.disabled = disabled;
+        if (btnUndo) btnUndo.disabled = disabled;
+        if (btnWin) btnWin.disabled = disabled;
+        if (btnLose) btnLose.disabled = disabled;
+        if (btnReset) btnReset.disabled = disabled; 
+    }
+
+
+    // ==== 事件處理器綁定 ====
+    function setupEventListeners() {
+        console.log("Setting up event listeners..."); 
+        
+        if (!(loginBtn && passwordInput && btnB && btnP && btnT && btnUndo && btnReset && btnWin && btnLose && customModal && modalOkBtn && closeModalBtn && bigRoadDisplayDiv && roomStatusDisplayDiv)) {
+            console.error("Critical DOM elements not found during event listener setup. Retrying in 100ms...");
+            setTimeout(setupEventListeners, 100); 
+            return;
+        }
+
+        loginBtn.addEventListener('click', () => {
+            // 修正: 檢查輸入密碼是否在 CORRECT_PASSWORDS 陣列中
+            if (CORRECT_PASSWORDS.includes(passwordInput.value)) {
+                loginContainer.classList.add('hidden');
+                appContainer.classList.remove('hidden');
+                loginStatus.textContent = '';
+                setGameButtonsDisabled(false); 
+                if (currentStakeDiv) currentStakeDiv.textContent = calculateMartingaleStake().toFixed(2);
+                getPrediction(); 
+            } else {
+                if (loginStatus) loginStatus.textContent = '密碼錯誤，請重試。';
+                if (passwordInput) passwordInput.value = ''; 
+            }
+        });
+
+        passwordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                loginBtn.click();
+            }
+        });
+
+        [btnB, btnP, btnT].forEach(button => {
+            button.addEventListener('click', async (e) => {
+                const chineseResult = e.target.textContent.trim();
+                let result;
+                if (chineseResult === '莊') {
+                    result = 'B';
+                } else if (chineseResult === '閒') {
+                    result = 'P';
+                } else if (chineseResult === '和') {
+                    result = 'T';
+                } else {
+                    console.warn('Unknown button text:', chineseResult);
+                    return;
+                }
+                
+                gameHistory.push(result);
+                if (currentStakeDiv) currentStakeDiv.textContent = calculateMartingaleStake().toFixed(2);
+                await getPrediction();
+            });
+        });
+
+        btnUndo.addEventListener('click', async () => {
+            if (gameHistory.length > 0) {
+                gameHistory.pop();
+                // 撤銷時也需要撤銷 AI 表現記錄
+                await undoLastAiPerformance();
+                if (currentStakeDiv) currentStakeDiv.textContent = calculateMartingaleStake().toFixed(2);
+                await getPrediction();
+            }
+        });
+
+        btnReset.addEventListener('click', async () => {
+            gameHistory = [];
+            const activeCapitalBtn = document.querySelector('.button-group .neon-btn.active');
+            if (activeCapitalBtn) {
+                currentCapital = parseFloat(activeCapitalBtn.textContent.replace(/,/g, ''));
+            } else {
+                currentCapital = 10000;
+            }
+            lossStreak = 0;
+            lastPrediction = null;
+            lastBetResult = null;
+            updateCapitalDisplay();
+            setGameButtonsDisabled(false); 
+            if (currentStakeDiv) currentStakeDiv.textContent = calculateMartingaleStake().toFixed(2);
+
+            // 重置時清除後端所有歷史和 AI 表現記錄
+            try {
+                await fetchWithRetry(`${API_BASE_URL}/api/history`, { method: 'DELETE' });
+                await fetchWithRetry(`${API_BASE_URL}/api/record_ai_performance`, { method: 'DELETE' }); // 清除 AI 表現記錄
+                console.log("Backend history and AI performance records cleared on reset.");
+            } catch (error) {
+                console.error("Error clearing backend history/AI performance on reset:", error);
+                showCustomModal("重置時清除後端數據失敗。請檢查API連線。");
+            }
+
+            await getPrediction();
+        });
+
+        if (setCapitalButtons) {
+            setCapitalButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    setCapitalButtons.forEach(btn => btn.classList.remove('active'));
+                    e.target.classList.add('active');
+                    currentCapital = parseFloat(e.target.textContent.replace(/,/g, ''));
+                    updateCapitalDisplay();
+                    lossStreak = 0;
+                    if (currentStakeDiv) currentStakeDiv.textContent = calculateMartingaleStake().toFixed(2);
+                });
+            });
+        }
+
+        [btnWin, btnLose].forEach(button => {
+            button.addEventListener('click', async (e) => {
+                if (!lastPrediction) {
+                    showCustomModal("請先輸入遊戲結果以獲取AI預測，然後再點擊贏/輸。"); 
+                    return;
+                }
+
+                const outcome = e.target.id === 'btn-win' ? 'win' : 'lose';
+                const stake = parseFloat(currentStakeDiv.textContent);
+                
+                // 確定實際結果以記錄 AI 表現
+                let actualResultForAiRecord = '';
+                if (gameHistory.length > 0) {
+                    actualResultForAiRecord = gameHistory[gameHistory.length - 1];
+                }
+
+                if (outcome === 'win') {
+                    currentCapital += stake;
+                    lossStreak = 0;
+                    await recordAiPerformance(lastPrediction, actualResultForAiRecord);
+                } else {
+                    currentCapital -= stake;
+                    lossStreak++;
+                    await recordAiPerformance(lastPrediction, actualResultForAiRecord);
+                }
+                lastBetResult = outcome;
+                updateCapitalDisplay();
+                
+                if (currentCapital <= 0) {
+                    console.log('資本已用盡，遊戲結束。');
+                    showCustomModal("資本已用盡，請重置遊戲以繼續。"); 
+                    setGameButtonsDisabled(true); 
+                    return;
+                }
+
+                if (currentStakeDiv) currentStakeDiv.textContent = calculateMartingaleStake().toFixed(2);
+                await getPrediction(); 
+            });
+        });
+
+        modalOkBtn.addEventListener('click', hideCustomModal);
+        closeModalBtn.addEventListener('click', hideCustomModal);
+        window.addEventListener('click', (event) => {
+            if (customModal && event.target === customModal) {
+                hideCustomModal();
+            }
+        });
+
+        console.log("All event listeners successfully set up."); 
+    }
+
+
+    // ==== 應用程式初始化 ====
+    function initializeApp() {
+        console.log("Initializing app started..."); 
+        
+        apiStatusDiv = document.getElementById('api-status');
+        loginContainer = document.getElementById('login-container');
+        appContainer = document.getElementById('app-container');
+        passwordInput = document.getElementById('password-input');
+        loginBtn = document.getElementById('login-btn');
+        loginStatus = document.getElementById('login-status');
+
+        patternAnalysisDiv = document.getElementById('pattern-analysis');
+        probB = document.getElementById('prob-B');
+        probP = document.getElementById('prob-P'); 
+        probT = document.getElementById('prob-T');
+        suggestionDiv = document.getElementById('suggestion');
+
+        btnB = document.getElementById('btn-B');
+        btnP = document.getElementById('btn-P'); 
+        btnT = document.getElementById('btn-T');
+        btnUndo = document.getElementById('btn-undo');
+        btnReset = document.getElementById('btn-reset');
+
+        currentCapitalDiv = document.getElementById('current-capital');
+        currentStakeDiv = document.getElementById('current-stake');
+        lossStreakDiv = document.getElementById('loss-streak');
+        apiLatencyDiv = document.getElementById('api-latency');
+        accuracyRateDiv = document.getElementById('accuracy-rate');
+        roomStatusDisplayDiv = document.getElementById('room-status-display'); // 引用新增的 DOM 元素
+
+        setCapitalButtons = document.querySelectorAll('.button-group .neon-btn');
+        btnWin = document.getElementById('btn-win');
+        btnLose = document.getElementById('btn-lose');
+
+        customModal = document.getElementById('custom-modal');
+        modalMessage = document.getElementById('modal-message');
+        modalOkBtn = document.getElementById('modal-ok-btn');
+        closeModalBtn = document.querySelector('.close-button');
+        bigRoadDisplayDiv = document.getElementById('big-road-display'); 
+
+
+        setGameButtonsDisabled(true); 
+
+        updateApiStatus('api-loading', '🔄 連接API中...');
+        updateCapitalDisplay();
+        if (currentStakeDiv) currentStakeDiv.textContent = calculateMartingaleStake().toFixed(2);
+        renderBigRoadDisplay(); // 應用程式初始化時也嘗試繪製一次（可能是空的）
+
+        (async () => {
+            try {
+                await fetchWithRetry(`${API_BASE_URL}/status`, {method: 'GET'}, 1); 
+            } catch (e) {
+                console.error("Initial API status check failed:", e); 
+                updateApiStatus('api-offline', '❌ API 連線失敗');
+            } finally {
+                // 無論 API 狀態如何，都設置事件監聽器並顯示登入頁面
+                setupEventListeners(); 
+            }
+        })();
+        console.log("App initialization finished."); 
+    }
+
+    document.addEventListener('DOMContentLoaded', initializeApp);
+
+    console.log("Script tag finished parsing. Waiting for DOMContentLoaded."); 
+</script>
+</body>
+</html>
+<!-- partial -->
+  
+</body>
+</html>
